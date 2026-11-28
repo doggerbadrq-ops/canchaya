@@ -15,6 +15,7 @@ export interface ReservasRepo {
   ocupadas(canchaId: string, fecha: string): Promise<number[]>;
   crear(nueva: NuevaReserva): Promise<Reserva>;
   listarPorEmail(email: string): Promise<Reserva[]>;
+  listarPorFecha(fecha: string): Promise<Reserva[]>;
   cancelar(id: string, email: string): Promise<boolean>;
 }
 
@@ -81,6 +82,11 @@ function repoSupabase(): ReservasRepo {
       if (error) throw error;
       return (data as Fila[]).map(aReserva);
     },
+    async listarPorFecha(fecha) {
+      const { data, error } = await db.from("reservas").select("*").eq("fecha", fecha).order("hora");
+      if (error) throw error;
+      return (data as Fila[]).map(aReserva);
+    },
     async cancelar(id, email) {
       const { data, error } = await db.from("reservas").delete().eq("id", id).eq("email", email.toLowerCase()).select("id");
       if (error) throw error;
@@ -117,6 +123,9 @@ const repoMemoria: ReservasRepo = {
     return memoria
       .filter((r) => r.email === email.toLowerCase())
       .sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
+  },
+  async listarPorFecha(fecha) {
+    return memoria.filter((r) => r.fecha === fecha).sort((a, b) => a.hora - b.hora);
   },
   async cancelar(id, email) {
     const i = memoria.findIndex((r) => r.id === id && r.email === email.toLowerCase());
