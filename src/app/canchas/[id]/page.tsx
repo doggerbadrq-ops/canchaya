@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Reservador } from "@/components/Reservador";
@@ -29,10 +30,16 @@ export default async function CanchaPage({ params }: Props) {
       </Link>
       <div className="mt-4 grid gap-8 lg:grid-cols-5">
         <div className="lg:col-span-3">
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
-            {/* TODO(sesión 5): migrar a next/image con priority (es la imagen LCP) */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={cancha.imagen} alt={cancha.nombre} className="aspect-[3/2] w-full object-cover" />
+          <div className="relative aspect-[3/2] overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
+            {/* Es la imagen LCP de la página → preload para que se descargue primero */}
+            <Image
+              src={cancha.imagen}
+              alt={cancha.nombre}
+              fill
+              preload
+              sizes="(min-width: 1024px) 60vw, 100vw"
+              className="object-cover"
+            />
           </div>
           <div className="mt-6">
             <p className="text-sm font-medium text-brand-700">

@@ -37,6 +37,10 @@ const headersSeguridad = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false, // no anunciar "X-Powered-By: Next.js"
+  images: {
+    formats: ["image/avif", "image/webp"], // formatos modernos: mucho más livianos que JPG
+    minimumCacheTTL: 60 * 60 * 24 * 30, // las imágenes optimizadas se cachean 30 días
+  },
   async headers() {
     return [{ source: "/:path*", headers: headersSeguridad }];
   },
