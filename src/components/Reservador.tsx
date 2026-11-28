@@ -2,11 +2,18 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { track } from "@vercel/analytics";
 import { crearReserva, obtenerOcupadas } from "@/lib/reservas-client";
 import { formatearSoles, generarSlots, proximosDias } from "@/lib/slots";
 import { enlaceWhatsApp, mensajeReserva } from "@/lib/whatsapp";
 import type { Cancha, Reserva, Slot } from "@/lib/types";
+
+// El QR solo se necesita al confirmar: se carga bajo demanda
+const QrReserva = dynamic(() => import("./QrReserva").then((m) => m.QrReserva), {
+  ssr: false,
+  loading: () => <div className="mx-auto h-40 w-40 animate-pulse rounded-lg bg-slate-200" />,
+});
 
 const DIAS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
@@ -75,6 +82,10 @@ export function Reservador({ cancha }: { cancha: Cancha }) {
           {cancha.nombre} · {confirmada.fecha} · {String(confirmada.hora).padStart(2, "0")}:00
         </p>
         <p className="mt-1 text-sm text-slate-600">Código: {confirmada.id.slice(0, 8).toUpperCase()}</p>
+        <div className="mt-4">
+          <QrReserva texto={`CANCHAYA:${confirmada.id}`} />
+          <p className="mt-1 text-xs text-slate-500">Muestra este QR al llegar</p>
+        </div>
         <p className="mt-3 text-xl font-bold">{formatearSoles(confirmada.precio)}</p>
         <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-center">
           <a
