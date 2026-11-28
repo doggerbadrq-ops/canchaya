@@ -1,28 +1,39 @@
+import { z } from "zod";
 import { getCancha } from "./canchas";
 import type { NuevaReserva } from "./types";
 
-const FECHA = /^\d{4}-\d{2}-\d{2}$/;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const CELULAR = /^9\d{8}$/;
+// Sesión 5: validación declarativa con Zod.
+// Regla de oro: NUNCA confiar en lo que llega del cliente, aunque el formulario ya valide.
+
+export const fechaSchema = z.iso.date({ error: "Fecha inválida (YYYY-MM-DD)" });
+
+export const nuevaReservaSchema = z
+  .object({
+    canchaId: z.string().max(60),
+    fecha: fechaSchema,
+    hora: z.number().int(),
+    nombre: z.string().trim().min(2, "Nombre requerido").max(80, "Nombre demasiado largo"),
+    email: z.email("Email inválido").max(120).transform((e) => e.toLowerCase()),
+    telefono: z.string().regex(/^9\d{8}$/, "Celular inválido (9 dígitos)"),
+  })
+  .strict() // rechaza campos extra (ej. alguien enviando "precio": 1)
+  .superRefine((r, ctx) => {
+    const cancha = getCancha(r.canchaId);
+    if (!cancha) {
+      ctx.addIssue({ code: "custom", path: ["canchaId"], message: "La cancha no existe" });
+      return;
+    }
+    if (r.hora < cancha.apertura || r.hora >= cancha.cierre) {
+      ctx.addIssue({ code: "custom", path: ["hora"], message: "Hora fuera del horario de la cancha" });
+    }
+  });
 
 export function esFechaValida(fecha: unknown): fecha is string {
-  return typeof fecha === "string" && FECHA.test(fecha) && !Number.isNaN(Date.parse(fecha));
+  return fechaSchema.safeParse(fecha).success;
 }
 
-/** Validación manual (en la sesión 5 la reemplazamos por Zod). */
 export function validarNuevaReserva(body: unknown): { ok: true; data: NuevaReserva } | { ok: false; error: string } {
-  if (typeof body !== "object" || body === null) return { ok: false, error: "Body inválido" };
-  const b = body as Record<string, unknown>;
-  const cancha = typeof b.canchaId === "string" ? getCancha(b.canchaId) : undefined;
-  if (!cancha) return { ok: false, error: "La cancha no existe" };
-  if (!esFechaValida(b.fecha)) return { ok: false, error: "Fecha inválida (YYYY-MM-DD)" };
-  if (typeof b.hora !== "number" || !Number.isInteger(b.hora) || b.hora < cancha.apertura || b.hora >= cancha.cierre)
-    return { ok: false, error: "Hora fuera del horario de la cancha" };
-  if (typeof b.nombre !== "string" || b.nombre.trim().length < 2) return { ok: false, error: "Nombre requerido" };
-  if (typeof b.email !== "string" || !EMAIL.test(b.email)) return { ok: false, error: "Email inválido" };
-  if (typeof b.telefono !== "string" || !CELULAR.test(b.telefono)) return { ok: false, error: "Celular inválido (9 dígitos)" };
-  return {
-    ok: true,
-    data: { canchaId: cancha.id, fecha: b.fecha, hora: b.hora, nombre: b.nombre.trim(), email: b.email.trim(), telefono: b.telefono },
-  };
+  const r = nuevaReservaSchema.safeParse(body);
+  if (!r.success) return { ok: false, error: r.error.issues[0]?.message ?? "Datos inválidos" };
+  return { ok: true, data: r.data };
 }
