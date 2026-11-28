@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { AvisoEntorno } from "@/components/AvisoEntorno";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -16,6 +17,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="es-PE">
       <body className="flex min-h-screen flex-col">
+        <AvisoEntorno />
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />
