@@ -1,0 +1,58 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/reservar",
+      "destination": "/canchas",
+      "permanent": true
+    },
+    {
+      "source": "/cancha/:id",
+      "destination": "/canchas/:id",
+      "permanent": true
+    },
+    {
+      "source": "/promo",
+      "destination": "/canchas?utm_source=promo&utm_campaign=lanzamiento",
+      "permanent": false
+    },
+    {
+      "source": "/soporte",
+      "destination": "https://wa.me/51999999999?text=Hola%20CanchaYa",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/v1/:path*",
+      "destination": "/api/:path*"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/images/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/api/canchas",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, s-maxage=300, stale-while-revalidate=3600"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ]
+}
