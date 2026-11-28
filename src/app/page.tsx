@@ -20,7 +20,7 @@ export default function HomePage() {
               +{getCanchas().length} canchas en Lima
             </span>
             <h1 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">
-              Reserva tu cancha en <span className="text-brand-600">minutos</span>, no en llamadas.
+              Tu próxima pichanga a <span className="text-brand-600">un clic</span> de distancia.
             </h1>
             <p className="mt-4 max-w-md text-lg text-slate-600">
               Fútbol, pádel, tenis, vóley y básquet. Mira los horarios libres y reserva al toque.
