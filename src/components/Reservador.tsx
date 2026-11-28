@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { track } from "@vercel/analytics";
 import { crearReserva, obtenerOcupadas } from "@/lib/reservas-client";
 import { formatearSoles, generarSlots, proximosDias } from "@/lib/slots";
 import { enlaceWhatsApp, mensajeReserva } from "@/lib/whatsapp";
@@ -56,6 +57,8 @@ export function Reservador({ cancha }: { cancha: Cancha }) {
     try {
       const reserva = await crearReserva({ canchaId: cancha.id, fecha, hora, ...form });
       setConfirmada(reserva);
+      // Evento personalizado en Vercel Analytics (funnel de conversión)
+      track("reserva_creada", { deporte: cancha.deporte, distrito: cancha.distrito, precio: reserva.precio });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Ocurrió un error inesperado");
     } finally {
