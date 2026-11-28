@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 type Props = { searchParams: Promise<{ fecha?: string }> };
 
-// TODO(sesión 5): este panel está abierto a cualquiera → protegerlo con autenticación
+// Protegido con Basic Auth en src/proxy.ts (ADMIN_USER / ADMIN_PASSWORD)
 export default async function AdminPage({ searchParams }: Props) {
   const { fecha: fechaParam } = await searchParams;
   const fecha = esFechaValida(fechaParam) ? fechaParam : formatearFecha(new Date());

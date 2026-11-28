@@ -25,3 +25,14 @@ describe("validarNuevaReserva", () => {
     expect(validarNuevaReserva({ ...valida, ...cambio }).ok).toBe(false);
   });
 });
+
+describe("validarNuevaReserva (Zod)", () => {
+  it("rechaza campos extra como el precio", () => {
+    expect(validarNuevaReserva({ ...valida, precio: 1 }).ok).toBe(false);
+  });
+
+  it("normaliza el email a minúsculas", () => {
+    const r = validarNuevaReserva({ ...valida, email: "ANA@Correo.PE" });
+    expect(r.ok && r.data.email).toBe("ana@correo.pe");
+  });
+});
