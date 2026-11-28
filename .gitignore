@@ -1,0 +1,29 @@
+# dependencias
+/node_modules
+/.pnp
+.pnp.*
+
+# build de Next.js
+/.next/
+/out/
+/build
+
+# tests
+/coverage
+
+# variables de entorno: NUNCA se suben al repositorio
+.env
+.env*.local
+
+# Vercel
+.vercel
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# sistema operativo / editores
+.DS_Store
+Thumbs.db
+.idea/
+*.log
