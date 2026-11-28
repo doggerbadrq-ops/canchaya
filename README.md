@@ -53,7 +53,7 @@ Cada rama `sesion-XX` contiene **todo lo de las sesiones anteriores + lo nuevo**
 Ramas de práctica (sesión 1):
 
 - `practica/commits-desordenados` → commits mal escritos para reescribir con Conventional Commits.
-- `practica/conflicto-hero` → genera un conflicto de merge real con `develop`.
+- `practica/conflicto-titulo-a` y `practica/conflicto-titulo-b` → cambian la misma línea del titular; al fusionar ambas en `develop` se genera un conflicto real.
 
 ## 📁 Estructura
 
