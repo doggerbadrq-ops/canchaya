@@ -17,6 +17,7 @@ export interface ReservasRepo {
   listarPorEmail(email: string): Promise<Reserva[]>;
   listarPorFecha(fecha: string): Promise<Reserva[]>;
   cancelar(id: string, email: string): Promise<boolean>;
+  ping(): Promise<void>;
 }
 
 // ── Supabase ─────────────────────────────────────────────────
@@ -92,6 +93,10 @@ function repoSupabase(): ReservasRepo {
       if (error) throw error;
       return data.length > 0;
     },
+    async ping() {
+      const { error } = await db.from("reservas").select("id", { head: true, count: "exact" }).limit(1);
+      if (error) throw error;
+    },
   };
 }
 
@@ -133,6 +138,7 @@ const repoMemoria: ReservasRepo = {
     memoria.splice(i, 1);
     return true;
   },
+  async ping() {},
 };
 
 export function getReservasRepo(): ReservasRepo {
