@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { crearReserva, obtenerOcupadas } from "@/lib/reservas-client";
 import { formatearSoles, generarSlots, proximosDias } from "@/lib/slots";
+import { enlaceWhatsApp, mensajeReserva } from "@/lib/whatsapp";
 import type { Cancha, Reserva, Slot } from "@/lib/types";
 
 const DIAS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
@@ -72,9 +73,19 @@ export function Reservador({ cancha }: { cancha: Cancha }) {
         </p>
         <p className="mt-1 text-sm text-slate-600">Código: {confirmada.id.slice(0, 8).toUpperCase()}</p>
         <p className="mt-3 text-xl font-bold">{formatearSoles(confirmada.precio)}</p>
-        <Link href="/mis-reservas" className="mt-5 inline-block rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">
-          Ver mis reservas
-        </Link>
+        <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-center">
+          <a
+            href={enlaceWhatsApp(mensajeReserva(cancha, confirmada))}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-lg bg-[#25D366] px-4 py-2 text-sm font-medium text-white hover:brightness-95"
+          >
+            Invitar a mis amigos por WhatsApp
+          </a>
+          <Link href="/mis-reservas" className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-50">
+            Ver mis reservas
+          </Link>
+        </div>
       </div>
     );
   }
